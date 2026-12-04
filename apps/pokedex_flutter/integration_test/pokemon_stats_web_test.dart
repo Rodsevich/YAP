@@ -117,5 +117,17 @@ void main() {
     await $.tester.binding.setSurfaceSize(const Size(400, 800));
     await $.tester.pump(const Duration(seconds: 2));
     expectBulbasaurStats();
+
+    // Reuse the current detail route with a new path parameter.
+    await $.tester
+        .element(find.text('bulbasaur').last)
+        .router
+        .navigatePath('/pokemon/25');
+    final Finder pikachuWeight = find.textContaining('Weight: 60');
+    for (int i = 0; i < 30 && pikachuWeight.evaluate().isEmpty; i++) {
+      await $.tester.pump(const Duration(seconds: 1));
+    }
+    expect(find.text('pikachu'), findsWidgets);
+    expect(pikachuWeight, findsOneWidget);
   });
 }

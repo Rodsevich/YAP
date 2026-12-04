@@ -65,7 +65,7 @@ final class PokemonListViewDesktop extends DpViewDesktop {
 
 /// The scrollable pokedex: renders [state.pokemons] in [columns] and triggers
 /// [CubitPokedex.loadNextPage] when the user scrolls near the end.
-class _PokemonListBody extends StatelessWidget {
+class _PokemonListBody extends StatefulWidget {
   const _PokemonListBody({required this.columns, this.inheritedL10n});
 
   final AppLocalizations? inheritedL10n;
@@ -74,13 +74,39 @@ class _PokemonListBody extends StatelessWidget {
   final int columns;
 
   @override
+  State<_PokemonListBody> createState() => _PokemonListBodyState();
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties
+      ..add(DiagnosticsProperty<AppLocalizations?>('l10n', inheritedL10n))
+      ..add(IntProperty('columns', columns));
+  }
+}
+
+class _PokemonListBodyState extends State<_PokemonListBody> {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) {
+        final CubitPokedex cubit = context.read<CubitPokedex>();
+        if (cubit.state is BlocStatePokedexInitial) {
+          unawaited(cubit.loadFirstPage());
+        }
+      }
+    });
+  }
+
+  @override
   Widget build(BuildContext context) => BlocBuilder<CubitPokedex, BlocStatePokedex>(
     // buildWhen: (BlocStatePokedex prev, BlocStatePokedex next) =>
     //     prev.pokemons != next.pokemons ||
     //     prev.isLoading != next.isLoading ||
     //     prev.runtimeType != next.runtimeType,
     builder: (BuildContext context, BlocStatePokedex state) {
-      final AppLocalizations l10n = inheritedL10n ?? context.l10n;
+      final AppLocalizations l10n = widget.inheritedL10n ?? context.l10n;
       late final Widget content;
 
       if (state is BlocStatePokedexError) {
@@ -96,7 +122,7 @@ class _PokemonListBody extends StatelessWidget {
         content = GridView.builder(
           padding: EdgeInsets.all(context.tokens.spacingMd),
           gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-            crossAxisCount: columns,
+            crossAxisCount: widget.columns,
             childAspectRatio: 0.85,
           ),
           itemCount: state.pokemons.length + (state.hasReachedEnd ? 0 : 1),
@@ -135,14 +161,6 @@ class _PokemonListBody extends StatelessWidget {
       );
     },
   );
-
-  @override
-  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
-    super.debugFillProperties(properties);
-    properties
-      ..add(DiagnosticsProperty<AppLocalizations?>('l10n', inheritedL10n))
-      ..add(IntProperty('columns', columns));
-  }
 }
 
 /// One grid card of the pokedex list.

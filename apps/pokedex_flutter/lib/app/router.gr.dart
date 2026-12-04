@@ -17,6 +17,7 @@ class RoutePokedexDetail extends PageRouteInfo<RoutePokedexDetailArgs> {
     : super(
         RoutePokedexDetail.name,
         args: RoutePokedexDetailArgs(id: id, key: key),
+        rawPathParams: {'id': id},
         initialChildren: children,
       );
 
@@ -25,7 +26,10 @@ class RoutePokedexDetail extends PageRouteInfo<RoutePokedexDetailArgs> {
   static PageInfo page = PageInfo(
     name,
     builder: (data) {
-      final args = data.argsAs<RoutePokedexDetailArgs>();
+      final pathParams = data.inheritedPathParams;
+      final args = data.argsAs<RoutePokedexDetailArgs>(
+        orElse: () => RoutePokedexDetailArgs(id: pathParams.getInt('id')),
+      );
       return PagePokedexDetail(id: args.id, key: args.key);
     },
   );

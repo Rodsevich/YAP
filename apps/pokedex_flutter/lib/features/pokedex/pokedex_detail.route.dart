@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:auto_route/auto_route.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -14,7 +16,7 @@ import 'package:pokedex_flutter/l10n/l10n.dart';
 @RoutePage(name: 'RoutePokedexDetail')
 final class PagePokedexDetail extends DpPage {
   /// Const constructor — the router builds this with the `:id` path param.
-  const PagePokedexDetail({required this.id, super.key});
+  const PagePokedexDetail({@PathParam('id') required this.id, super.key});
 
   /// Id of the pokemon to show.
   final int id;
@@ -106,10 +108,21 @@ class _PokemonDetailViewState extends State<_PokemonDetailView> {
   @override
   void initState() {
     super.initState();
-    // Kick off the detail load once, when the page first builds.
+    _loadDetail(widget.id);
+  }
+
+  @override
+  void didUpdateWidget(covariant _PokemonDetailView oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.id != widget.id) {
+      _loadDetail(widget.id);
+    }
+  }
+
+  void _loadDetail(int id) {
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (context.mounted) {
-        context.read<CubitPokedex>().loadDetail(widget.id);
+      if (mounted && widget.id == id) {
+        unawaited(context.read<CubitPokedex>().loadDetail(id));
       }
     });
   }
@@ -118,7 +131,7 @@ class _PokemonDetailViewState extends State<_PokemonDetailView> {
   Widget build(BuildContext context) => BlocBuilder<CubitPokedex, BlocStatePokedex>(
     buildWhen: (BlocStatePokedex prev, BlocStatePokedex next) =>
         prev.runtimeType != next.runtimeType ||
-        (next is BlocStatePokedexDetailLoaded && next.pokemon.id != widget.id),
+        (next is BlocStatePokedexDetailLoaded && next.pokemon.id == widget.id),
     builder: (BuildContext context, BlocStatePokedex state) {
       final AppLocalizations l10n = context.l10n;
       late final Widget content;

@@ -76,7 +76,7 @@ class DpApp extends OfMaterialApp {
             create: (BuildContext context) => CubitPokedex(
               repository: OfGlobalRepoProvider.of<RepoPokedex>(context),
               cache: context.read<CachePokedex>(),
-            )..loadFirstPage(),
+            ),
           ),
         ],
         child: MaterialApp.router(
