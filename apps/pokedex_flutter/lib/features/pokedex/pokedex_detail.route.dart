@@ -210,18 +210,36 @@ class _PokemonArtwork extends StatelessWidget {
   Widget build(BuildContext context) {
     final ModelPokemon? pokemon = this.pokemon;
     if (pokemon == null) {
-      return const Center(child: CircularProgressIndicator());
+      return BlocBuilder<CubitPokedex, BlocStatePokedex>(
+        builder: (BuildContext context, BlocStatePokedex state) {
+          if (state is BlocStatePokedexDetailLoaded &&
+              state.pokemon.id == id) {
+            return _buildArtwork(context, state.pokemon);
+          }
+          if (state is BlocStatePokedexError) {
+            return const Icon(Icons.catching_pokemon, size: 96);
+          }
+          return const Center(child: CircularProgressIndicator());
+        },
+      );
     }
-    return Padding(
-      padding: EdgeInsets.all(context.tokens.spacingLg),
-      child: Image.network(
-        pokemon.imageUrl,
-        fit: BoxFit.contain,
-        errorBuilder: (BuildContext context, Object error, StackTrace? stackTrace) =>
-            const Icon(Icons.catching_pokemon, size: 96),
-      ),
-    );
+    return _buildArtwork(context, pokemon);
   }
+
+  Widget _buildArtwork(BuildContext context, ModelPokemon pokemon) =>
+      ConstrainedBox(
+        constraints: BoxConstraints(maxHeight: 300.h, minHeight: 200.h),
+        child: Padding(
+          padding: EdgeInsets.all(context.tokens.spacingLg),
+          child: Image.network(
+            pokemon.imageUrl,
+            fit: BoxFit.contain,
+            errorBuilder:
+                (BuildContext context, Object error, StackTrace? stackTrace) =>
+                    const Icon(Icons.catching_pokemon, size: 96),
+          ),
+        ),
+      );
 
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
