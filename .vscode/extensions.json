@@ -1,0 +1,18 @@
+{
+  // See https://go.microsoft.com/fwlink/?LinkId=827846
+  // for the documentation about the extensions.json format
+  "recommendations": [
+    "augustocdias.tasks-shell-input",
+    "blaugold.melos-code",
+    "dart-code.dart-code",
+    "dart-code.flutter",
+    "eamodio.gitlens",
+    "felangel.mason",
+    "felixangelov.bloc",
+    "gaetschwartz.build-runner",
+    "pflannery.vscode-versionlens",
+    "serverpod.serverpod",
+    "usernamehw.errorlens",
+    "wraith13.bracket-lens"
+  ]
+}

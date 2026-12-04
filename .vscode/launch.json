@@ -1,0 +1,30 @@
+{
+  "version": "0.2.0",
+  // Sin Serverpod: launch directo de la app Flutter por flavor (comportamiento previo).
+  "configurations": [
+    {
+      "name": "Pokedex (Dev)",
+      "request": "launch",
+      "type": "dart",
+      "cwd": "${workspaceFolder}/apps/pokedex_flutter",
+      "program": "lib/main.dart",
+      "args": ["--flavor", "dev", "--dart-define-from-file", ".env.dev"]
+    },
+    {
+      "name": "Pokedex (Stg)",
+      "request": "launch",
+      "type": "dart",
+      "cwd": "${workspaceFolder}/apps/pokedex_flutter",
+      "program": "lib/main.dart",
+      "args": ["--flavor", "stg", "--dart-define-from-file", ".env.stg"]
+    },
+    {
+      "name": "Pokedex (Prod)",
+      "request": "launch",
+      "type": "dart",
+      "cwd": "${workspaceFolder}/apps/pokedex_flutter",
+      "program": "lib/main.dart",
+      "args": ["--flavor", "prod", "--dart-define-from-file", ".env.prod"]
+    }
+  ]
+}

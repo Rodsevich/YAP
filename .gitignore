@@ -1,0 +1,15 @@
+/.DS_Store
+**/.DS_Store
+
+.dart_tool/
+build/
+coverage/
+.flutter-plugins
+.flutter-plugins-dependencies
+.pub/
+
+.idea/
+*.iml
+
+ios/Pods/
+ios/DerivedData/

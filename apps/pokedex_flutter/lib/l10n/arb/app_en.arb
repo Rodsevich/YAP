@@ -1,0 +1,45 @@
+{
+    "@@locale": "en",
+    "pokedexTitle": "Pokedex",
+    "@pokedexTitle": {
+        "description": "App bar title of the pokemon list page"
+    },
+    "pokemonDetailTitle": "Pokemon detail",
+    "@pokemonDetailTitle": {
+        "description": "App bar title of the pokemon detail page while it loads"
+    },
+    "errorWithMessage": "Error: {message}",
+    "@errorWithMessage": {
+        "description": "Inline error text with the failure reason",
+        "placeholders": {
+            "message": {
+                "type": "String"
+            }
+        }
+    },
+    "refresh": "Refresh",
+    "@refresh": {
+        "description": "Accessible name of the icon-only action that reloads the list"
+    },
+    "retry": "Retry",
+    "@retry": {
+        "description": "Button that retries the failed load"
+    },
+    "goBack": "Go back",
+    "@goBack": {
+        "description": "Button that returns to the previous page"
+    },
+    "evolve": "Evolve!",
+    "@evolve": {
+        "description": "Button that evolves the pokemon being shown"
+    },
+    "authFailed": "Authentication failed: {error}",
+    "@authFailed": {
+        "description": "Snack bar shown when signing in fails",
+        "placeholders": {
+            "error": {
+                "type": "String"
+            }
+        }
+    }
+}

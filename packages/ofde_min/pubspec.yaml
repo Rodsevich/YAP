@@ -1,0 +1,29 @@
+name: ofde
+description: >-
+  Minimal copy of the ofde package containing only what the pokedex_flutter
+  app needs to run (bloc bases, theming, net, flutter scaffolding).
+version: 0.2.0
+resolution: workspace
+
+environment:
+  sdk: ^3.8.0
+
+dependencies:
+  bloc: ^9.1.0
+  dio: ^5.10.0
+  easy_print: ^0.4.0
+  equatable: ^2.0.7
+  flex_color_scheme: ^9.0.0
+  flutter:
+    sdk: flutter
+  flutter_bloc: ^9.1.1
+  material_ui: ^1.12.0
+  meta: ^1.16.0
+  theme_tailor_annotation: ^4.0.2
+
+dev_dependencies:
+  build_runner: ^2.4.0
+  flutter_test:
+    sdk: flutter
+  theme_tailor: ^4.0.2
+  very_good_analysis: ^11.1.0

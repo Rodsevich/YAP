@@ -1,0 +1,65 @@
+analyzer:
+  exclude:
+    - "**/*.g.dart"
+    - "**/*.freezed.dart"
+    - "**/*.auto_mappr.dart"
+    - "**/*.drift.dart"
+    - test/.test_coverage.dart
+    - lib/generated_plugin_registrant.dart
+    # Written by tooling, not by hand: flutter_flavorizr owns flavors.dart and
+    # `serverpod create` owns driver.dart. Both are overwritten on regeneration.
+    - lib/flavors.dart
+    - lib/driver.dart
+    - build/**
+    - android/**
+    - ios/**
+    - web/**
+
+linter:
+  rules:
+    always_put_control_body_on_new_line: true
+    always_put_required_named_parameters_first: true
+    always_specify_types: true
+    annotate_overrides: true
+    avoid_annotating_with_dynamic: true
+    avoid_catches_without_on_clauses: true
+    avoid_classes_with_only_static_members: true
+    avoid_dynamic_calls: true
+    avoid_print: false
+    avoid_redundant_argument_values: true
+    avoid_unused_constructor_parameters: true
+    cascade_invocations: true
+    cast_nullable_to_non_nullable: true
+    diagnostic_describe_all_properties: true
+    directives_ordering: true
+    discarded_futures: true
+    document_ignores: true
+    flutter_style_todos: true
+    library_private_types_in_public_api: true
+    lines_longer_than_80_chars: true
+    no_leading_underscores_for_local_identifiers: true
+    no_literal_bool_comparisons: true
+    non_constant_identifier_names: true
+    only_throw_errors: true
+    prefer_const_constructors_in_immutables: true
+    prefer_const_constructors: true
+    prefer_const_declarations: true
+    prefer_expression_function_bodies: true
+    prefer_final_locals: true
+    prefer_int_literals: true
+    prefer_relative_imports: false
+    prefer_single_quotes: true
+    public_member_api_docs: true
+    sort_constructors_first: true
+    sort_unnamed_constructors_first: true
+    throw_in_finally: true
+    type_annotate_public_apis: true
+    unawaited_futures: true
+    unnecessary_brace_in_string_interps: true
+    unnecessary_const: true
+    unnecessary_null_checks: true
+    unnecessary_parenthesis: true
+    unreachable_from_main: true
+    use_decorated_box: true
+    use_named_constants: true
+    use_super_parameters: true

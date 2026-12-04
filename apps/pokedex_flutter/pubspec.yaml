@@ -1,0 +1,98 @@
+name: pokedex_flutter
+description: An OFDE-compliant app.
+version: 0.0.1
+publish_to: none
+
+resolution: workspace
+
+environment:
+  sdk: ^3.14.0
+  flutter: ^3.50.0
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+  material_ui: ^1.12.0
+  ofde:
+    path: ../../packages/ofde_min
+  google_fonts: ^9.0.0
+  pokeapi: ^1.0.4
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  integration_test:
+    sdk: flutter
+  # Native-driven integration/UI tests (see integration_test/).
+  patrol: ^4.12.0
+  # Codegen stack. In a pub workspace the root's dev_dependencies are NOT
+  # inherited by member packages, and build_runner's `auto_apply: dependents`
+  # only fires for packages that directly depend on the generator — so every
+  # generated app must declare these itself or `dart run build_runner build`
+  # silently applies zero builders.
+  build_runner: any
+  auto_mappr: ^2.18.0
+  auto_route_generator: ^10.6.0
+  dart_mappable_builder: ^4.11.0
+  drift_dev: ^2.35.3
+  # ofde_lints is enabled as an analysis server plugin via the top-level
+  # `plugins:` section of analysis_options.yaml, not as a dev_dependency.
+
+flutter:
+  generate: true
+  uses-material-design: true
+  assets:
+    - assets/config.json
+
+flavorizr:
+  # Only the platform/config processors — NOT flutter:main/app/pages, which
+  # would overwrite the brick's own main.dart/app.dart (Serverpod client setup,
+  # auth gate, ofde architecture). flutter:flavors still generates flavors.dart.
+  instructions:
+    - assets:download
+    - assets:extract
+    - android:androidManifest
+    - android:flavorizrGradle
+    - android:buildGradle
+    - android:dummyAssets
+    - android:icons
+    - flutter:flavors
+    - ios:podfile
+    - ios:xcconfig
+    - ios:buildTargets
+    - ios:schema
+    - ios:dummyAssets
+    - ios:icons
+    - ios:plist
+    - ios:launchScreen
+    - assets:clean
+    - ide:config
+  flavors:
+    dev:
+      app:
+        name: "[DEV] Pokedex"
+      android:
+        applicationId: "com.draftea.pokedex.dev"
+      ios:
+        bundleId: "com.draftea.pokedex.dev"
+    stg:
+      app:
+        name: "[Test] Pokedex"
+      android:
+        applicationId: "com.draftea.pokedex.stg"
+      ios:
+        bundleId: "com.draftea.pokedex.stg"
+    prod:
+      app:
+        name: "Pokedex"
+      android:
+        applicationId: "com.draftea.pokedex"
+      ios:
+        bundleId: "com.draftea.pokedex"
+
+ofde:
+  app:
+    name: Pokedex
+    prefix: DP

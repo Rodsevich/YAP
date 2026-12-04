@@ -1,0 +1,287 @@
+name: pokedex
+environment:
+  sdk: ">=3.14.0 <4.0.0"
+dev_dependencies:
+  auto_mappr: ^2.18.0
+  auto_route_generator: ^10.6.0
+  bloc_lint: ^0.4.4
+  bloc_test: ^10.0.1
+  bloc_tools: ^0.1.0-dev.26
+  build_runner: ^2.15.2
+  commitlint_cli: ^0.8.1
+  dart_mappable_builder: ^4.11.0
+  drift_dev: ^2.35.3
+  flutter_flavorizr: ^2.6.0
+  flutter_native_splash: ^2.4.8
+  husky: ^0.1.7
+  icons_launcher: ^3.1.0
+  melos: ^8.10.2
+  mockito: ">=5.7.0 <5.8.0"
+  very_good_analysis: ^11.1.0
+workspace:
+  - apps/pokedex_flutter
+  - packages/ofde_min
+melos:
+  ide:
+    intellij:
+      enabled: false
+  command:
+    version:
+      changelog: true
+    hooks:
+      pre: "melos run pre:version"
+    publish:
+      packageFilters:
+        noPrivate: true
+    bootstrap:
+      hooks:
+        pre: |
+          dart pub global activate serverpod_cli 
+          dart pub global activate mason_cli
+          dart pub global activate melos #update
+          
+        post: |
+          dart pub global activate very_good_cli
+          dart pub add dev:husky dev:commitlint_cli
+          dart run husky install
+          dart run husky set .husky/commit-msg 'dart run commitlint_cli --edit "$1"'
+          melos run svp:gen && melos run flavorizr && melos run build && melos run l10n
+          
+    clean:
+      hooks:
+        post: |
+          melos exec -- "rm -rf "./lib/generated" 2>/dev/null" && \
+          melos exec -- "find . -type f -name '*.drift.dart' -delete" && \
+          melos exec -- "find . -type f -name '*.g.dart' -delete" && \
+          melos exec -- "find . -type f -name '*.freezed.dart' -delete" && \
+          melos exec -- "find . -type f -name '*.auto_mappr.dart' -delete"
+          
+  scripts:
+    pub:
+      description: 📦 Ejecuta comandos de Flutter Pub en todos los paquetes del proyecto
+      exec:
+        command: "flutter pub \"$@\""
+        concurrency: 4
+    analyze:packages:
+      description: Analyze Dart code in packages.
+      exec:
+        command: "dart analyze packages --fatal-infos"
+        concurrency: 4
+    test:web:
+      description: Run web tests in a specific package.
+      exec:
+        command: "dart test -p chrome --concurrency=1"
+        concurrency: 1
+      packageFilters:
+        dependsOn: test
+        dirExists:
+          - test
+      env:
+        MELOS_TEST: true
+    coverage:
+      exec:
+        command: "very_good test --coverage && melos run coverage:cleanup"
+        concurrency: 4
+        failFast: true
+      packageFilters:
+        dirExists: test
+    coverage:cleanup:
+      run: "lcov --remove coverage/lcov.info '**/*.freezed.dart' '**/*.g.dart' '**/*.mocks.dart' '**/l10n/*.dart' '**/*.pb*.dart' --ignore-errors unused -o coverage/lcov.info"
+      packageFilters:
+        fileExists: coverage/lcov.info
+    format:exclude:
+      exec:
+        command: "find . -name '*.dart' ! -name '*.freezed.dart' ! -name '*.g.dart' ! -name '*.mocks.dart' ! -path '*/l10n/*' ! -path '*/generated/*' ! -name '*.pb*.dart' ! -path '*/.*/*' | xargs dart format --set-exit-if-changed"
+        concurrency: 4
+    build:
+      description: Ejecuta build_runner build
+      exec:
+        command: "dart run build_runner build --delete-conflicting-outputs"
+        concurrency: 4
+        failFast: true
+      packageFilters:
+        dependsOn: build_runner
+    watch:
+      description: "👀 Observa cambios y genera código automáticamente con build_runner, eliminando conflictos existentes"
+      exec:
+        command: "dart run build_runner watch --delete-conflicting-outputs"
+        concurrency: 4
+        failFast: true
+      packageFilters:
+        dependsOn: build_runner
+    l10n:
+      description: Genera archivos de localización
+      exec:
+        command: "flutter gen-l10n"
+        concurrency: 4
+        failFast: true
+      packageFilters:
+        fileExists: lib/l10n/l10n.dart
+    clean-l10n:
+      exec:
+        command: |
+          dart run translations_cleaner clean-translations && \
+          find . -name "*.arb" -exec sh -c 'jq . --indent 2 {} > temp.json && mv temp.json {}' \;
+          
+        concurrency: 4
+      packageFilters:
+        dependsOn: translations_cleaner
+    integration_test:
+      exec:
+        command: flutter test integration_test
+        concurrency: 4
+        failFast: true
+      packageFilters:
+        dirExists: integration_test
+    publish:packages:
+      description: Publish the Dart packages
+      exec:
+        command: "flutter pub publish -f"
+        concurrency: 1
+    publish:bricks:
+      description: Publish the bricks
+      exec:
+        command: "mason publish -f"
+        concurrency: 1
+      packageFilters:
+        fileExists: brick.yaml
+    svp:start:dev:
+      description: "🚀 Inicia los contenedores de desarrollo con Podman Compose, 🛠️ genera el código de Serverpod y 🔄 ejecuta el servidor en modo watch"
+      packageFilters:
+        dependsOn: serverpod
+      exec:
+        failFast: true
+        command: "podman compose --env-file .env.dev -f docker-compose.yaml up --build -d 2>/dev/null && (serverpod create-migration || true) && (serverpod generate --watch &) && dart run bin/main.dart --apply-migrations --mode development"
+    svp:stop:dev:
+      description: 🛑 Detiene los contenedores de desarrollo y 🛠️ apaga el servidor
+      packageFilters:
+        dependsOn: serverpod
+      exec:
+        failFast: true
+        command: "podman compose --env-file .env.dev -f docker-compose.yaml down 2>/dev/null"
+    svp:start:prod:
+      description: ⚠️ Inicia el entorno en modo producción ❗🄿🅁🄴🄲🄰🅄🄲🄸🄾🄽❗
+      packageFilters:
+        dependsOn: serverpod
+      exec:
+        failFast: true
+        command: "podman compose --env-file .env.prod -f docker-compose.yaml up --build -d 2>/dev/null && dart run bin/main.dart --apply-migrations --mode production"
+    svp:stop:prod:
+      description: 🛑 Detiene el entorno de producción 🚧
+      packageFilters:
+        dependsOn: serverpod
+      exec:
+        failFast: true
+        command: "podman compose --env-file .env.prod -f docker-compose.yaml down 2>/dev/null"
+    svp:start:staging:
+      description: 🌟 Ejecuta el servidor en modo staging
+      packageFilters:
+        dependsOn: serverpod
+      exec:
+        failFast: true
+        command: "(serverpod create-migration || true) && (serverpod generate --watch &) && dart run bin/main.dart --apply-migrations --mode staging"
+    svp:stop:staging:
+      description: 🛑 Detiene el entorno de staging 🚧
+      packageFilters:
+        dependsOn: serverpod
+      exec:
+        failFast: true
+        command: "podman compose --env-file .env.staging -f docker-compose.yaml down 2>/dev/null"
+    svp:start:test:
+      description: 🧪 Inicia los contenedores de prueba con Podman Compose y 🚦 ejecuta el servidor en modo test
+      packageFilters:
+        dependsOn: serverpod
+      exec:
+        failFast: true
+        command: "podman compose --env-file .env.test -f docker-compose.yaml up --build -d 2>/dev/null && dart run bin/main.dart --apply-migrations --mode test"
+    svp:stop:test:
+      description: 🛑 Detiene los contenedores de prueba 🔬
+      packageFilters:
+        dependsOn: serverpod
+      exec:
+        failFast: true
+        command: "podman compose --env-file .env.test -f docker-compose.yaml down 2>/dev/null"
+    svp:bump:
+      description: "🎉 Actualiza todas las dependencias de Serverpod a la última versión publicada en pub.dev (incluye pre-releases/beta)"
+      run: |
+        LATEST=$(curl -s https://pub.dev/api/packages/serverpod | jq -r '[.versions[].version] | last') && \
+        echo "Updating to Serverpod version $LATEST..." && \
+        melos exec -- "sed -i -E \"s/(serverpod[^:]*: )[\\^]?[0-9]+\\.[0-9]+\\.[0-9]+(-[0-9A-Za-z.]+)?/\\1XYZ/g; s/XYZ/$LATEST/g\" pubspec.yaml" && \
+        melos bootstrap && \
+        melos run svp:gen
+        
+    pre:version:
+      description: 🔍 Verifica el estado del repositorio antes del versionado
+      run: "melos exec -- \"git diff-index --quiet HEAD -- || { echo \\\"❌ Debes commitear los cambios antes de versionar\\\"; exit 1; }\\n\""
+    svp:gen:
+      description: ⚙️ Genera código necesario para Serverpod basado en los archivos de configuración y modelos
+      exec:
+        command: serverpod generate
+        failFast: true
+        concurrency: 1
+      packageFilters:
+        dependsOn: serverpod
+    svp:watch:
+      description: 👀 Observa cambios en los modelos y genera código automáticamente para Serverpod
+      run: "serverpod generate --watch"
+      packageFilters:
+        dependsOn: serverpod
+    svp:create:migration:
+      description: 📝 Crea una nueva migración para la base de datos
+      exec:
+        command: "serverpod create-migration"
+        failFast: true
+        concurrency: 1
+      packageFilters:
+        dependsOn: serverpod
+    podman:compose:
+      description: 📦 Construye y levanta los contenedores con Podman Compose en segundo plano
+      exec:
+        command: "podman compose up --build --detach"
+        concurrency: 4
+      packageFilters:
+        dependsOn: serverpod
+    flavorizr:
+      description: 🍷 Genera y actualiza los flavors del proyecto
+      exec:
+        command: "dart run flutter_flavorizr -f"
+        concurrency: 1
+      packageFilters:
+        dirExists:
+          - ios
+          - android
+        dependsOn: flutter_flavorizr
+    dart:fix:dry:
+      description: "🧹 Ejecuta dart fix --dry-run en todos los proyectos para identificar posible fix automáticos"
+      exec:
+        command: "dart fix --dry-run"
+        concurrency: 4
+    dart:fix:apply:
+      description: "🧹 Ejecuta dart fix --apply en todos los proyectos"
+      exec:
+        command: "dart fix --apply"
+        concurrency: 4
+    testear:
+      description: 🧪 Ejecuta tests end to end de lib/e2e
+      exec:
+        command: very_good test
+        concurrency: 4
+      packageFilters:
+        flutter: true
+dependencies:
+  auto_mappr_annotation: ^2.6.0
+  auto_route: ^11.2.0
+  bloc: ^9.2.2
+  dart_mappable: ^4.11.0
+  drift: ^2.35.4
+  drift_flutter: ^0.3.1
+  flutter_bloc: ^9.1.2
+  intl: ^0.20.3
+  path: ^1.9.1
+  path_provider: ^2.1.6
+  sqlite3_flutter_libs: ^0.6.0+eol
+dependency_overrides:
+  _fe_analyzer_shared: ^105.0.0
+  analyzer: ">=14.0.0 <14.2.0"
+  build_runner: 2.15.2
+  dart_style: ">=3.1.0 <3.1.10"

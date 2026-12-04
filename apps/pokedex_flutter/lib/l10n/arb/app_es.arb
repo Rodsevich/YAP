@@ -1,0 +1,11 @@
+{
+    "@@locale": "es",
+    "pokedexTitle": "Pokedex",
+    "pokemonDetailTitle": "Detalle del pokemon",
+    "errorWithMessage": "Error: {message}",
+    "refresh": "Actualizar",
+    "retry": "Reintentar",
+    "goBack": "Volver",
+    "evolve": "¡Evolucionar!",
+    "authFailed": "Falló la autenticación: {error}"
+}

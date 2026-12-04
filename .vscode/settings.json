@@ -1,0 +1,19 @@
+{
+  "yaml.schemas": {
+    "https://json.schemastore.org/dart-build": [
+      "build.yaml",
+      "*.build.yaml",
+      "build.*.yaml"
+    ]
+  },
+  "search.exclude": {
+    "**/.fvm": true
+  },
+  "files.watcherExclude": {
+    "**/.fvm": true
+  },
+  "editor.formatOnSave": true,
+  "dart.lineLength": 100,
+  "cSpell.language": "es,en",
+  "cSpell.words": ["hacelo"]
+}
